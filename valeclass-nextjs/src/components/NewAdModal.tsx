@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, ChangeEvent } from "react";
-import { X } from "lucide-react";
+import { ImagePlus, X } from "lucide-react";
 import { AdCategory, AdItem } from "@/types/ad";
 
 interface NewAdModalProps {
@@ -20,12 +20,14 @@ export function NewAdModal({ open, onClose, onPublish }: NewAdModalProps) {
   const [yt, setYt] = useState("");
   const [desc, setDesc] = useState("");
   const [photo, setPhoto] = useState("");
+  const [photoName, setPhotoName] = useState("");
 
   if (!open) return null;
 
   const handlePhoto = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setPhotoName(file.name);
     const reader = new FileReader();
     reader.onload = (ev) => {
       if (typeof ev.target?.result === "string") setPhoto(ev.target.result);
@@ -62,6 +64,7 @@ export function NewAdModal({ open, onClose, onPublish }: NewAdModalProps) {
     setYt("");
     setDesc("");
     setPhoto("");
+    setPhotoName("");
     onClose();
   };
 
@@ -153,28 +156,40 @@ export function NewAdModal({ open, onClose, onPublish }: NewAdModalProps) {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label className="mb-1 block text-xs font-bold text-slate-500">
-                WhatsApp (DDD + Número)
-              </label>
-              <input
-                value={wa}
-                onChange={(e) => setWa(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-bold text-slate-500">
-                Foto do Produto (Opcional)
-              </label>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handlePhoto}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-2 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-800"
-              />
-            </div>
+          <div>
+            <label className="mb-1 block text-xs font-bold text-slate-500">
+              WhatsApp (DDD + Número)
+            </label>
+            <input
+              value={wa}
+              onChange={(e) => setWa(e.target.value)}
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-bold text-slate-500">
+              Foto do Anúncio (Galeria ou Câmera)
+            </label>
+            <label
+              htmlFor="valeclass-photo-input"
+              className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-blue-500/60 bg-blue-50/60 px-4 py-3 text-xs font-bold text-blue-700 transition hover:bg-blue-100/70 dark:bg-blue-950/30 dark:text-blue-300"
+            >
+              <ImagePlus className="h-4 w-4" />
+              {photoName ? `Foto selecionada: ${photoName}` : "Toque aqui para escolher foto da galeria"}
+            </label>
+            <input
+              id="valeclass-photo-input"
+              type="file"
+              accept="image/*"
+              onChange={handlePhoto}
+              className="sr-only"
+            />
+            {photo && (
+              <div className="mt-2 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-700">
+                <img src={photo} alt="Prévia" className="max-h-40 w-full object-cover" />
+              </div>
+            )}
           </div>
 
           <div>
